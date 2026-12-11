@@ -23,4 +23,11 @@ const outDir =
   process.env.MAKEFUN_OUTPUT_DIR ?? path.join(import.meta.dirname, "output");
 fs.mkdirSync(outDir, { recursive: true });
 // No trailing newline: ties on judge win rate break to the smaller text.
-fs.writeFileSync(path.join(outDir, "entry.txt"), LINE, "utf8");
+const outPath = path.join(outDir, "entry.txt");
+fs.writeFileSync(outPath, LINE, "utf8");
+// Round-trip check: what the grader will read must be exactly the line,
+// with no newline or stray whitespace added by the write.
+const written = fs.readFileSync(outPath, "utf8");
+if (written !== LINE) {
+  throw new Error("entry.txt round-trip mismatch");
+}
